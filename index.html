@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Travel Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #2d5a3d;
+    --green-light: #e8f0eb;
+    --gold: #c9973a;
+    --gold-light: #fdf6e9;
+    --text: #1a1a1a;
+    --muted: #6b7280;
+    --border: #e0e0d8;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --red: #c0392b;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* SETUP SCREEN */
+  #setup-screen {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 2rem;
+  }
+  .setup-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 2.5rem; max-width: 480px; width: 100%;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+  }
+  .setup-box h1 { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--green); margin-bottom: 0.4rem; }
+  .setup-box p { font-size: 14px; color: var(--muted); margin-bottom: 1.5rem; line-height: 1.6; }
+  .setup-box ol { font-size: 13px; color: var(--muted); line-height: 2; margin: 0 0 1.5rem 1.2rem; }
+  .setup-box ol a { color: var(--green); }
+  .setup-label { font-size: 13px; font-weight: 500; margin-bottom: 6px; display: block; }
+  .setup-box input[type="text"] {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 14px; font-family: 'Inter', sans-serif;
+    margin-bottom: 1rem;
+  }
+  .setup-box input:focus { outline: 2px solid var(--green); border-color: transparent; }
+  .setup-note { font-size: 12px; color: var(--muted); margin-top: -0.6rem; margin-bottom: 1rem; }
+
+  /* HEADER */
+  header {
+    background: var(--green); color: #fff;
+    padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between;
+  }
+  .header-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; letter-spacing: 0.01em; }
+  .header-meta { font-size: 12px; opacity: 0.7; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .sync-btn {
+    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+    color: #fff; padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;
+  }
+  .sync-btn:hover { background: rgba(255,255,255,0.25); }
+
+  /* LAYOUT */
+  .container { max-width: 820px; margin: 0 auto; padding: 2rem 1rem; }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1rem 1.4rem; margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 1.5rem;
+  }
+  .progress-stat { text-align: center; }
+  .progress-stat .num { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--green); }
+  .progress-stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .progress-divider { width: 1px; height: 36px; background: var(--border); }
+  .progress-bar-track { flex: 1; }
+  .progress-bar-label { font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .bar-outer { background: var(--green-light); border-radius: 99px; height: 8px; }
+  .bar-inner { background: var(--green); border-radius: 99px; height: 8px; transition: width 0.4s; }
+
+  /* ADD FORM */
+  .add-form {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.4rem; margin-bottom: 1.5rem;
+  }
+  .add-form h2 { font-size: 14px; font-weight: 600; margin-bottom: 1rem; color: var(--green); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-full { grid-column: 1 / -1; }
+  label.field-label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; font-weight: 500; }
+  input[type="date"], input[type="text"], textarea, select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 7px; font-size: 14px; font-family: 'Inter', sans-serif;
+    background: var(--bg); color: var(--text);
+  }
+  input:focus, textarea:focus { outline: 2px solid var(--green); border-color: transparent; background: #fff; }
+  textarea { resize: vertical; }
+  .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+  .btn { padding: 8px 18px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; cursor: pointer; background: var(--card); font-family: 'Inter', sans-serif; }
+  .btn-primary { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn:hover { opacity: 0.85; }
+  .form-msg { font-size: 13px; color: var(--red); margin-top: 8px; display: none; }
+
+  /* FILTER */
+  .filter-row { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .filter-btn { padding: 5px 14px; border: 1px solid var(--border); border-radius: 99px; font-size: 12px; cursor: pointer; background: var(--card); transition: all 0.15s; }
+  .filter-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+  /* ENTRY CARDS */
+  .entry-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 12px; overflow: hidden;
+  }
+  .entry-header {
+    padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border); background: var(--green-light);
+  }
+  .entry-date { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--green); }
+  .entry-day { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .entry-btns { display: flex; gap: 6px; }
+  .entry-btns button { padding: 4px 10px; font-size: 12px; border: 1px solid var(--border); border-radius: 6px; background: #fff; cursor: pointer; }
+  .entry-btns button:hover { background: var(--bg); }
+  .entry-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .entry-section { display: flex; flex-direction: column; gap: 5px; }
+  .entry-section-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); font-weight: 600;
+  }
+  .entry-section-value { font-size: 14px; line-height: 1.5; }
+  .check-row { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+  .check-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--gold); cursor: pointer; flex-shrink: 0; }
+  .check-row label { font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+  .check-row.done label { text-decoration: line-through; color: #bbb; }
+  .check-row.done::before { content: '✓'; color: var(--gold); font-size: 12px; margin-right: -4px; }
+  .entry-divider { border: none; border-top: 1px dashed var(--border); }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 3rem 1rem; color: var(--muted); font-size: 14px; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--text); color: #fff; padding: 10px 20px; border-radius: 99px;
+    font-size: 13px; transition: transform 0.3s; z-index: 999; pointer-events: none;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* STATUS */
+  .sync-status { font-size: 12px; color: var(--muted); text-align: right; margin-bottom: 10px; }
+
+  @media (max-width: 500px) {
+    header { padding: 0.9rem 1rem; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-full { grid-column: 1; }
+    .container { padding: 1rem 0.75rem; }
+    .progress-bar { flex-wrap: wrap; gap: 0.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div id="setup-screen">
+  <div class="setup-box">
+    <h1>✈️ Our Travel Log</h1>
+    <p>To share this tracker between you and Adam, you need a free JSONBin API key. It takes about 2 minutes:</p>
+    <ol>
+      <li>Go to <a href="https://jsonbin.io" target="_blank">jsonbin.io</a> and click <strong>Sign Up Free</strong></li>
+      <li>Create a free account (no credit card)</li>
+      <li>After logging in, click your profile icon → <strong>API Keys</strong></li>
+      <li>Copy your <strong>Secret Access Key</strong></li>
+      <li>Paste it below — share this same key with Adam</li>
+    </ol>
+    <label class="setup-label" for="api-key-input">Your JSONBin Secret Access Key</label>
+    <input type="text" id="api-key-input" placeholder="$2b$10$..." />
+    <p class="setup-note">This stays on your device. You'll need to enter it once on each device you use.</p>
+    <button class="btn btn-primary" id="setup-btn" style="width:100%;padding:12px;">Get started</button>
+    <div id="setup-error" style="font-size:13px;color:var(--red);margin-top:10px;display:none;"></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none;">
+  <header>
+    <div>
+      <div class="header-title">✈️ Our Travel Log</div>
+      <div class="header-meta" id="header-meta">Loading…</div>
+    </div>
+    <div class="header-right">
+      <button class="sync-btn" id="sync-btn">⟳ Sync</button>
+      <button class="sync-btn" id="logout-btn" style="opacity:0.6;">Sign out</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="sync-status" id="sync-status"></div>
+
+    <div class="progress-bar" id="progress-bar" style="display:none;">
+      <div class="progress-stat">
+        <div class="num" id="stat-days">0</div>
+        <div class="lbl">Days</div>
+      </div>
+      <div class="progress-divider"></div>
+      <div class="progress-stat">
+        <div class="num" id="stat-posted">0</div>
+        <div class="lbl">Posted</div>
+      </div>
+      <div class="progress-divider"></div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-label" id="bar-label">0 of 0 items posted</div>
+        <div class="bar-outer"><div class="bar-inner" id="bar-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="add-form">
+      <h2>+ Add a day</h2>
+      <div class="form-grid">
+        <div class="form-full">
+          <label class="field-label" for="f-date">Date</label>
+          <input type="date" id="f-date" min="2025-04-29" />
+        </div>
+        <div class="form-full">
+          <label class="field-label" for="f-did">What we did</label>
+          <textarea id="f-did" rows="2" placeholder="e.g. Visited Niagara Falls, took the Maid of the Mist boat tour"></textarea>
+        </div>
+        <div class="form-full">
+          <label class="field-label" for="f-stay">Where we stayed</label>
+          <input type="text" id="f-stay" placeholder="e.g. Ramada by Wyndham, Niagara Falls" />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" id="btn-cancel" style="display:none;">Cancel edit</button>
+        <button class="btn" id="btn-clear">Clear</button>
+        <button class="btn btn-primary" id="btn-save">Save day</button>
+      </div>
+      <div class="form-msg" id="form-msg"></div>
+    </div>
+
+    <div class="filter-row">
+      <button class="filter-btn active" data-filter="all">All days</button>
+      <button class="filter-btn" data-filter="unposted">Needs posting</button>
+      <button class="filter-btn" data-filter="done">Fully posted</button>
+    </div>
+
+    <div id="entries-list"></div>
+    <div class="empty" id="empty-msg" style="display:none;">No days logged yet. Add your first day above.</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+var BIN_ID_KEY = "tctracker_bin_id";
+var API_KEY_KEY = "tctracker_api_key";
+var BIN_API = "https://api.jsonbin.io/v3/b";
+
+var entries = [];
+var binId = null;
+var apiKey = null;
+var editingDate = null;
+var currentFilter = "all";
+
+// ---- SETUP ----
+function checkSetup() {
+  apiKey = localStorage.getItem(API_KEY_KEY);
+  binId = localStorage.getItem(BIN_ID_KEY);
+  if (apiKey) {
+    showApp();
+  }
+}
+
+document.getElementById("setup-btn").addEventListener("click", function() {
+  var key = document.getElementById("api-key-input").value.trim();
+  var errEl = document.getElementById("setup-error");
+  if (!key) { errEl.textContent = "Please paste your API key."; errEl.style.display = "block"; return; }
+  errEl.style.display = "none";
+  document.getElementById("setup-btn").textContent = "Connecting…";
+  document.getElementById("setup-btn").disabled = true;
+  apiKey = key;
+  localStorage.setItem(API_KEY_KEY, key);
+  // Try to create a new bin
+  createBin(function(err) {
+    document.getElementById("setup-btn").disabled = false;
+    document.getElementById("setup-btn").textContent = "Get started";
+    if (err) {
+      errEl.textContent = "Couldn't connect. Check your API key and try again.";
+      errEl.style.display = "block";
+      localStorage.removeItem(API_KEY_KEY);
+      apiKey = null;
+    } else {
+      showApp();
+    }
+  });
+});
+
+function createBin(cb) {
+  // If there's a saved bin ID, use it; otherwise create new
+  var savedBin = localStorage.getItem(BIN_ID_KEY);
+  if (savedBin) { binId = savedBin; cb(null); return; }
+  fetch(BIN_API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Access-Key": apiKey, "X-Bin-Private": "false" },
+    body: JSON.stringify({ entries: [] })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    if (d.metadata && d.metadata.id) {
+      binId = d.metadata.id;
+      localStorage.setItem(BIN_ID_KEY, binId);
+      cb(null);
+    } else {
+      cb("error");
+    }
+  })
+  .catch(function() { cb("error"); });
+}
+
+function showApp() {
+  document.getElementById("setup-screen").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  loadFromBin();
+}
+
+document.getElementById("logout-btn").addEventListener("click", function() {
+  if (!confirm("Sign out? You'll need your API key to sign back in.")) return;
+  localStorage.removeItem(API_KEY_KEY);
+  location.reload();
+});
+
+// ---- DATA ----
+function loadFromBin() {
+  setSyncStatus("Syncing…");
+  fetch(BIN_API + "/" + binId + "/latest", {
+    headers: { "X-Access-Key": apiKey }
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    if (d.record && Array.isArray(d.record.entries)) {
+      entries = d.record.entries;
+    }
+    setSyncStatus("Last synced " + timeAgo(new Date()));
+    render();
+  })
+  .catch(function() { setSyncStatus("Sync failed — check connection"); render(); });
+}
+
+function saveToBin(cb) {
+  setSyncStatus("Saving…");
+  fetch(BIN_API + "/" + binId, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", "X-Access-Key": apiKey },
+    body: JSON.stringify({ entries: entries })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function() {
+    setSyncStatus("Saved " + timeAgo(new Date()));
+    if (cb) cb();
+  })
+  .catch(function() { setSyncStatus("Save failed — check connection"); if (cb) cb(); });
+}
+
+document.getElementById("sync-btn").addEventListener("click", function() { loadFromBin(); });
+
+// ---- FORM ----
+document.getElementById("btn-save").addEventListener("click", function() {
+  var date = document.getElementById("f-date").value;
+  var did = document.getElementById("f-did").value.trim();
+  var stay = document.getElementById("f-stay").value.trim();
+  var msg = document.getElementById("form-msg");
+  if (!date) { msg.textContent = "Please pick a date."; msg.style.display = "block"; return; }
+  msg.style.display = "none";
+
+  var existing = entries.findIndex(function(e) { return e.date === date; });
+  if (existing >= 0) {
+    entries[existing].did = did;
+    entries[existing].stay = stay;
+  } else {
+    entries.push({ date: date, did: did, stay: stay, postedDid: false, postedStay: false });
+  }
+  clearForm();
+  saveToBin(function() { render(); toast("Day saved ✓"); });
+});
+
+document.getElementById("btn-clear").addEventListener("click", clearForm);
+document.getElementById("btn-cancel").addEventListener("click", clearForm);
+
+function clearForm() {
+  document.getElementById("f-date").value = "";
+  document.getElementById("f-did").value = "";
+  document.getElementById("f-stay").value = "";
+  document.getElementById("form-msg").style.display = "none";
+  document.getElementById("btn-cancel").style.display = "none";
+  editingDate = null;
+}
+
+// ---- FILTER ----
+document.querySelectorAll(".filter-btn").forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    document.querySelectorAll(".filter-btn").forEach(function(b) { b.classList.remove("active"); });
+    btn.classList.add("active");
+    currentFilter = btn.getAttribute("data-filter");
+    render();
+  });
+});
+
+// ---- RENDER ----
+function render() {
+  var sorted = entries.slice().sort(function(a, b) { return a.date < b.date ? -1 : 1; });
+
+  // Stats
+  var total = sorted.length;
+  var totalItems = total * 2;
+  var posted = sorted.filter(function(e) { return e.postedDid; }).length + sorted.filter(function(e) { return e.postedStay; }).length;
+  document.getElementById("stat-days").textContent = total;
+  document.getElementById("stat-posted").textContent = posted;
+  document.getElementById("bar-label").textContent = posted + " of " + totalItems + " items posted";
+  document.getElementById("bar-fill").style.width = (totalItems > 0 ? Math.round(posted/totalItems*100) : 0) + "%";
+  document.getElementById("progress-bar").style.display = total > 0 ? "flex" : "none";
+
+  var days = sorted.filter(function(e) {
+    if (currentFilter === "unposted") return !e.postedDid || !e.postedStay;
+    if (currentFilter === "done") return e.postedDid && e.postedStay;
+    return true;
+  });
+
+  var list = document.getElementById("entries-list");
+  var emptyMsg = document.getElementById("empty-msg");
+  var headerMeta = document.getElementById("header-meta");
+
+  headerMeta.textContent = total + " day" + (total === 1 ? "" : "s") + " logged · Started Apr 29, 2025";
+
+  if (days.length === 0) {
+    list.innerHTML = "";
+    emptyMsg.style.display = "block";
+    emptyMsg.textContent = total === 0 ? "No days logged yet. Add your first day above." : "No days match this filter.";
+    return;
+  }
+  emptyMsg.style.display = "none";
+
+  list.innerHTML = days.map(function(e) {
+    var idx = entries.indexOf(e);
+    var dayNum = daysSince(e.date);
+    return '<div class="entry-card">' +
+      '<div class="entry-header">' +
+        '<div>' +
+          '<div class="entry-date">' + fmtDate(e.date) + '</div>' +
+          '<div class="entry-day">Day ' + dayNum + ' of the trip</div>' +
+        '</div>' +
+        '<div class="entry-btns">' +
+          '<button onclick="editEntry(' + idx + ')">Edit</button>' +
+          '<button onclick="deleteEntry(' + idx + ')">Delete</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="entry-body">' +
+        '<div class="entry-section">' +
+          '<div class="entry-section-label">What we did</div>' +
+          '<div class="entry-section-value">' + (esc(e.did) || '<span style="color:#bbb">—</span>') + '</div>' +
+          '<div class="check-row' + (e.postedDid ? ' done' : '') + '">' +
+            '<input type="checkbox" id="pd-' + idx + '"' + (e.postedDid ? ' checked' : '') + ' onchange="toggle(' + idx + ',\'postedDid\',this.checked)" />' +
+            '<label for="pd-' + idx + '">Posted about this</label>' +
+          '</div>' +
+        '</div>' +
+        '<hr class="entry-divider" />' +
+        '<div class="entry-section">' +
+          '<div class="entry-section-label">Where we stayed</div>' +
+          '<div class="entry-section-value">' + (esc(e.stay) || '<span style="color:#bbb">—</span>') + '</div>' +
+          '<div class="check-row' + (e.postedStay ? ' done' : '') + '">' +
+            '<input type="checkbox" id="ps-' + idx + '"' + (e.postedStay ? ' checked' : '') + ' onchange="toggle(' + idx + ',\'postedStay\',this.checked)" />' +
+            '<label for="ps-' + idx + '">Posted about this</label>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+function toggle(idx, field, val) {
+  entries[idx][field] = val;
+  saveToBin(function() { render(); });
+}
+
+function deleteEntry(idx) {
+  if (!confirm("Delete this day?")) return;
+  entries.splice(idx, 1);
+  saveToBin(function() { render(); toast("Day deleted"); });
+}
+
+function editEntry(idx) {
+  var e = entries[idx];
+  document.getElementById("f-date").value = e.date;
+  document.getElementById("f-did").value = e.did || "";
+  document.getElementById("f-stay").value = e.stay || "";
+  document.getElementById("btn-cancel").style.display = "inline-block";
+  editingDate = e.date;
+  entries.splice(idx, 1);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ---- UTILS ----
+function fmtDate(iso) {
+  var p = iso.split("-");
+  var d = new Date(+p[0], +p[1]-1, +p[2]);
+  return d.toLocaleDateString(undefined, { weekday:"long", year:"numeric", month:"long", day:"numeric" });
+}
+function daysSince(iso) {
+  var start = new Date(2025, 3, 29);
+  var p = iso.split("-");
+  var d = new Date(+p[0], +p[1]-1, +p[2]);
+  return Math.round((d - start) / 86400000) + 1;
+}
+function esc(s) {
+  return (s||"").replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; });
+}
+function setSyncStatus(msg) { document.getElementById("sync-status").textContent = msg; }
+function timeAgo(d) { return d.toLocaleTimeString(undefined, { hour:"2-digit", minute:"2-digit" }); }
+function toast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(function() { t.classList.remove("show"); }, 2500);
+}
+
+checkSetup();
+</script>
+</body>
+</html>
